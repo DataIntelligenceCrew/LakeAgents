@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import List, Optional
 import pandas as pd
-from tools.llm_agent_tools import find_dataset_dir
+from tools.query_table_utils import find_dataset_dir
 from agent_config_loader import load_config
 import json
 import hashlib

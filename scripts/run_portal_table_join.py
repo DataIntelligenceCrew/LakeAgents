@@ -35,7 +35,7 @@ if str(ROOT) not in sys.path:
 from Pipeline.context import PipelineContext
 from Pipeline.phase_table_join_selection import run_table_and_join_selection
 from agent_config_loader import AgentPipelineConfig
-from tools.llm_agent_tools import find_dataset_dir
+from tools.query_table_utils import find_dataset_dir
 
 
 def _load_preset_candidates(path: Path) -> list:

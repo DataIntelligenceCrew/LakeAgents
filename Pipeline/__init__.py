@@ -1,2 +1,1 @@
-"""Pipeline stage modules for orchestrator."""
-
+"""Pipeline modules for merged portal table and join-column selection."""

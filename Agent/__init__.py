@@ -1,1 +1,1 @@
-"""Agent package for orchestration components."""
+"""Combined table and join-column selection agent."""

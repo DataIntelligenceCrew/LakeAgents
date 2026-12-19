@@ -72,40 +72,25 @@ agents:
     # Per-agent temperature overrides (optional)
     overrides:
       table_selection: null  # null means use default
-      join_column_selection: null
-      utility_gain: null
   
   # Model configurations
   models:
     
     local:
       table_selection: "openai/Qwen/Qwen2.5-7B-Instruct"
-      join_column_selection: "openai/Qwen/Qwen2.5-7B-Instruct"
-      utility_gain: "openai/Qwen/Qwen2.5-7B-Instruct"
 
     gemini:
       table_selection: "gemini-2.5-flash"
-      join_column_selection: "gemini-2.5-flash-lite"
-      utility_gain: "gemini-2.5-flash-lite"
     
     # OpenAI models
     openai:
       table_selection: "openai/gpt-4o-mini"
-      join_column_selection: "openai/gpt-4o-mini"
-      utility_gain: "openai/gpt-4o-mini"
   prompts:
-    table_selection: prompt/table_selection_agent_prompt.txt
-    join_column_selection: prompt/join_column_selection_agent_prompt.txt
     table_and_join_selection: prompt/table_and_join_selection_prompt.txt
-    augment_column_selection: prompt/augment_column_selection_agent_prompt.txt
-    log_analysis: prompt/log_analysis_agent_prompt.txt
-    modification: prompt/modification_agent_prompt.txt
   
   # Per-agent provider overrides (optional)
   provider_overrides:
     table_selection:  null  # null means use default_provider
-    join_column_selection: null
-    utility_gain: null
   
   # HTTP retry configuration
   retry:

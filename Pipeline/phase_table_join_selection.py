@@ -31,9 +31,54 @@ from tools.join_column_tool import column_profile
 from tools.sketch import _normalize_for_hash, bottom_k_sketch_column_with_samples, get_candidate_table
 
 from Pipeline.context import PipelineContext
-from Pipeline.phase_join_columns import _filter_candidate_df_by_sketch_keys, _slim_profile
-from Pipeline.phase_table_selection import collect_portal_candidates
+from Pipeline.portal_candidates import collect_portal_candidates
 from Pipeline.utils import close_runner_safely, extract_json_by_key_from_full_text, first_non_empty_rows, timed_section
+
+
+def _slim_profile(profile: Dict[str, Any], *, max_samples: int = 3, max_desc: int = 80, max_sample_chars: int = 48) -> Dict[str, Any]:
+    """Shrink column profiles so the combined prompt stays small."""
+    out: Dict[str, Any] = {
+        "column_name": profile.get("column_name"),
+        "dtype_guess": profile.get("dtype_guess"),
+        "non_null_ratio": profile.get("non_null_ratio"),
+        "uniqueness_ratio": profile.get("uniqueness_ratio"),
+        "pattern_tags": profile.get("pattern_tags") or [],
+    }
+    samples = profile.get("sample_values") or profile.get("samples") or []
+    slim_samples: List[str] = []
+    for v in list(samples)[:max_samples]:
+        s = "" if v is None else str(v)
+        slim_samples.append(s if len(s) <= max_sample_chars else (s[:max_sample_chars] + "..."))
+    out["sample_values"] = slim_samples
+    desc = str(profile.get("description") or "")
+    if desc:
+        out["description"] = desc if len(desc) <= max_desc else (desc[:max_desc] + "...")
+    return out
+
+
+def _filter_candidate_df_by_sketch_keys(
+    cand_df_local: pd.DataFrame,
+    selected_cols_local: List[str],
+    join_columns: List[str],
+    join_sketch_original_values: Optional[List[Any]],
+    fuzzy_key_mapping_local: Optional[Dict[str, str]] = None,
+) -> pd.DataFrame:
+    if (
+        cand_df_local is None
+        or cand_df_local.empty
+        or not join_sketch_original_values
+        or len(join_columns) != 1
+        or len(selected_cols_local) != 1
+    ):
+        return cand_df_local
+    sc = selected_cols_local[0]
+    if sc not in cand_df_local.columns:
+        return cand_df_local
+    work_df = cand_df_local.copy()
+    if fuzzy_key_mapping_local:
+        work_df[sc] = work_df[sc].apply(_normalize_for_hash).map(lambda x: fuzzy_key_mapping_local.get(x))
+    sketch_key_set = {_normalize_for_hash(v) for v in join_sketch_original_values}
+    return work_df[work_df[sc].apply(_normalize_for_hash).isin(sketch_key_set)].copy()
 
 
 def _column_descriptions_from_entry(entry: Optional[Dict[str, Any]]) -> Dict[str, str]:
