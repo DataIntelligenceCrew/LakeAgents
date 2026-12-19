@@ -90,3 +90,18 @@ opendata_metadata_cache/
 original_query_tables/
 session_checked/
 benchmark_perturbation/jaccard_perturbed/
+
+# Previous run artifacts are not part of the slim server branch
+.vendor/
+*.png
+*.log
+*.log*
+experiment_log*.json
+experiments/
+logs/
+original_query_table/
+session_checked*/
+session_checked_mini_new*/
+query_table/**/rows_*.csv
+query_table/**/metadata_*.json
+data/

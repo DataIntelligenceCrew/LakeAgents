@@ -16,7 +16,8 @@ Examples:
       --join-column ID \
       --target-column PERMIT_STATUS \
       --task-type classification \
-      --from-session-checked session_checked_mini_new/002.json \
+      --search-q "building permit" \
+      --domain data.cityofchicago.org \
       --session-id portal_join_002
 """
 from __future__ import annotations
