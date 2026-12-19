@@ -96,6 +96,7 @@ agents:
   prompts:
     table_selection: prompt/table_selection_agent_prompt.txt
     join_column_selection: prompt/join_column_selection_agent_prompt.txt
+    table_and_join_selection: prompt/table_and_join_selection_prompt.txt
     augment_column_selection: prompt/augment_column_selection_agent_prompt.txt
     log_analysis: prompt/log_analysis_agent_prompt.txt
     modification: prompt/modification_agent_prompt.txt

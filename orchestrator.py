@@ -16,8 +16,7 @@ from Pipeline.context import PipelineContext
 from Pipeline.phase_augment import _evaluate_metric, run_augment
 from Pipeline.phase_data_quality import run_data_quality
 from Pipeline.phase_intent_and_dimensions import run_intent_and_dimensions
-from Pipeline.phase_join_columns import run_join_columns
-from Pipeline.phase_table_selection import run_table_selection
+from Pipeline.phase_table_join_selection import run_table_and_join_selection
 from Pipeline.logging_utils import (
     build_task_id,
     classify_outcome,
@@ -181,8 +180,7 @@ async def run_orchestrator(
 
     pipeline_steps: List[Tuple[str, Any]] = [
         ("intent_and_dimensions", run_intent_and_dimensions),
-        ("table_selection", run_table_selection),
-        ("join_column_selection", run_join_columns),
+        ("table_and_join_selection", run_table_and_join_selection),
         ("data_quality", run_data_quality),
         ("augment", run_augment),
     ]
@@ -254,6 +252,7 @@ async def run_orchestrator(
             "candidate_ids_for_run": ctx.state.get("table_selection_candidate_ids", []),
             "domain_for_fetch": ctx.state.get("domain_for_fetch"),
             "query_table_description": ctx.state.get("query_table_description", ""),
+            "final_selected_tables": ctx.state.get("final_selected_tables", []),
         },
     }
 
