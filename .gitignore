@@ -69,7 +69,6 @@ third_party/**
 correlation-sketches/
 
 data/
-perturbed_*/
 opendata_metadata_cache/
 opendata_table_index.json
 session_checked/
@@ -77,8 +76,6 @@ fasttext.bin
 models/
 LLM_summary_test_data/
 llama.cpp/
-benchmark_perturbation/jaccard_perturbed/
-benchmark_perturbation/jaccard_tokenized/
 correlation-sketches/
 dataset_agent3/
 datasets_omnimatch/
@@ -89,7 +86,6 @@ omnimatch/
 opendata_metadata_cache/
 original_query_tables/
 session_checked/
-benchmark_perturbation/jaccard_perturbed/
 
 # Previous run artifacts are not part of the slim server branch
 .vendor/
