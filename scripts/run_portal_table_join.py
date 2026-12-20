@@ -50,6 +50,7 @@ async def _main() -> None:
     parser.add_argument("--search-q", default="")
     parser.add_argument("--domain", default=None)
     parser.add_argument("--max-tables", type=int, default=None)
+    parser.add_argument("--provider", choices=["openai", "gemini", "local"], default=None)
     parser.add_argument("--output", default=None)
     args = parser.parse_args()
 
@@ -62,6 +63,9 @@ async def _main() -> None:
     config.config["task"]["join_column"] = args.join_column
     config.config["task"]["target_column"] = args.target_column
     config.config["task"]["task_type"] = args.task_type
+    if args.provider:
+        config.config.setdefault("agents", {})
+        config.config["agents"]["default_provider"] = args.provider
     if args.max_tables is not None:
         config.config["data"].setdefault("datalake", {})
         config.config["data"]["datalake"]["max_tables"] = args.max_tables

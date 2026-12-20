@@ -19,4 +19,5 @@ exec "$PYTHON_BIN" scripts/run_portal_table_join.py \
   --domain data.cityofchicago.org \
   --max-tables 10 \
   --user-intent "Predict the ratio of people without high school diploma using Public Health data in Chicago" \
+  --provider "${PROVIDER:-local}" \
   "$@"

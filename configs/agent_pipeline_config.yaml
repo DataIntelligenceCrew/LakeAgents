@@ -69,7 +69,7 @@ agents:
   models:
     
     local:
-      table_selection: "openai/Qwen/Qwen2.5-7B-Instruct"
+      table_selection: "openai/Qwen/Qwen3-8B"
 
     gemini:
       table_selection: "gemini-2.5-flash"
