@@ -1,6 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=qwen3-8b
 #SBATCH --account=rc_general
+#SBATCH --partition=gpu-A100
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
@@ -11,7 +12,7 @@
 #SBATCH --error=logs/qwen3_8b_%j.err
 
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$ROOT"
 mkdir -p logs
 
