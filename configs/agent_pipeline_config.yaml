@@ -26,29 +26,21 @@ task:
   # join_column: "CAMIS"
   # target_column: "SCORE"
   # task_type: "classification"  # Options: "regression" or "classification"
-  # session:
-  #   session_id: "205"
 
   # join_table_name: "Building Permits-Chicago"
   # join_column: "ID"
   # target_column: "PERMIT_STATUS"
   # task_type: "classification"  # Options: "regression" or "classification"
-  # session:
-  #   session_id: "206"
   
   join_table_name: "COVID-NYC"
   join_column: "extract_date"
   target_column: "Number_deaths"
   task_type: "regression"  # Options: "regression" or "classification"
-  session:
-    session_id: "0011"
 
   # join_table_name: "COVID-Chicago"
   # join_column: "Date"
   # target_column: "Deaths - Total"
   # task_type: "regression"  # Options: "regression" or "classification"
-  # session:
-  #   session_id: "0012"
 # Validation thresholds
 validation:
   match_rate_threshold: 0.1  # Minimum match rate for join validation (0.0 - 1.0)

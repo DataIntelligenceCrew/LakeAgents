@@ -141,11 +141,6 @@ class AgentPipelineConfig:
         return self.config['task']['task_type']
     
     @property
-    def session_id(self) -> Optional[str]:
-        """Session ID for per-session checked dataset."""
-        return self.config.get('task', {}).get('session', {}).get('session_id')
-    
-    @property
     def match_rate_threshold(self) -> float:
         """Minimum match rate for join validation."""
         return self.config['validation']['match_rate_threshold']
@@ -215,9 +210,3 @@ class AgentPipelineConfig:
     def print_results(self) -> bool:
         """Whether to print results to console."""
         return self.config['output']['print_results']
-
-    @property
-    def session_checked_dir(self) -> Optional[str]:
-        """"""
-        return self.config.get("output", {}).get("session_checked_dir")
-    

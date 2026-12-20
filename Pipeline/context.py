@@ -6,7 +6,6 @@ from typing import Any, Dict, Optional
 @dataclass
 class PipelineContext:
     config: Any
-    session_id: str
     join_table_name: str
     target_column: str
     task_type: str

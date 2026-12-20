@@ -2,42 +2,14 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 from datalake_client import SocrataDatalakeClient
 from tools.query_table_utils import build_opendata_search_params
 
 from Pipeline.context import PipelineContext
 from Pipeline.utils import timed_section
-
-
-def _session_checked_path(base_dir: Path, session_id: str) -> Path:
-    safe = re.sub(r"[^\w\-]", "_", str(session_id).strip()) or "default"
-    return base_dir / f"{safe}.json"
-
-
-def _load_session_checked(base_dir: Path, session_id: str) -> Tuple[set, list]:
-    path = _session_checked_path(base_dir, session_id)
-    if not path.exists():
-        return set(), []
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    except Exception:
-        return set(), []
-    if isinstance(data, list):
-        table = [e for e in data if isinstance(e, dict) and e.get("id")]
-        return {str(e.get("id")).strip() for e in table}, table
-    return set(), []
-
-
-def _save_session_checked(base_dir: Path, session_id: str, checked_table: list) -> None:
-    path = _session_checked_path(base_dir, session_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(checked_table, f, indent=2, ensure_ascii=False)
 
 
 def _clean_example_rows(rows: Any, *, max_rows: int = 5, max_cell_chars: int = 120) -> List[Dict[str, Any]]:
@@ -119,9 +91,6 @@ async def collect_portal_candidates(ctx: PipelineContext) -> Dict[str, Any]:
     max_tables = datalake_config.get("max_tables") or 10
     domain_for_fetch = (search_domains[0] if search_domains else None) or (datalake_config.get("domains") or [None])[0]
     index_path = Path(__file__).resolve().parent.parent / "opendata_table_index.json"
-    session_base = Path(config.session_checked_dir) if getattr(config, "session_checked_dir", None) else None
-    if session_base and not session_base.is_absolute():
-        session_base = (Path(__file__).resolve().parent.parent / session_base).resolve()
 
     existing_index = []
     if index_path.exists():
@@ -134,29 +103,10 @@ async def collect_portal_candidates(ctx: PipelineContext) -> Dict[str, Any]:
             existing_index = []
     existing_id_set = {str(e.get("id")).strip() for e in existing_index if isinstance(e, dict) and e.get("id")}
 
-    checked_set = set()
-    checked_table = []
-    if session_base and ctx.session_id:
-        checked_set, checked_table = _load_session_checked(session_base, ctx.session_id)
-
     new_entries: List[Dict[str, Any]] = []
     candidate_ids_for_run: List[str] = []
-    preset_entries = ctx.state.get("preset_candidate_entries")
     with timed_section(ctx.pipeline_timings, "03_datalake_metadata_and_index"):
-        if isinstance(preset_entries, list) and preset_entries:
-            for entry in preset_entries:
-                if not isinstance(entry, dict):
-                    continue
-                ds_id_str = str(entry.get("id") or "").strip()
-                if not ds_id_str or ds_id_str in candidate_ids_for_run:
-                    continue
-                if len(candidate_ids_for_run) >= max_tables:
-                    break
-                new_entries.append(entry)
-                existing_id_set.add(ds_id_str)
-                candidate_ids_for_run.append(ds_id_str)
-            print(f"[Opendata] Using {len(candidate_ids_for_run)} preset candidate tables")
-        elif domain_for_fetch:
+        if domain_for_fetch:
             opendata_metadata = client.read_metadata(
                 search_domains=search_domains,
                 search_q=search_q if search_q.strip() else None,
@@ -172,8 +122,6 @@ async def collect_portal_candidates(ctx: PipelineContext) -> Dict[str, Any]:
                 ds_id_str = str(ds_id).strip()
                 if not ds_id_str:
                     continue
-                if ds_id_str in checked_set:
-                    continue
                 if ds_id_str in existing_id_set:
                     candidate_ids_for_run.append(ds_id_str)
                     continue
@@ -184,10 +132,6 @@ async def collect_portal_candidates(ctx: PipelineContext) -> Dict[str, Any]:
                 new_entries.append(entry)
                 existing_id_set.add(str(entry["id"]).strip())
                 candidate_ids_for_run.append(ds_id_str)
-                if session_base and ctx.session_id:
-                    checked_table.append(entry)
-                    checked_set.add(ds_id_str)
-                    _save_session_checked(session_base, ctx.session_id, checked_table)
         merged_index = existing_index + new_entries
         with open(index_path, "w", encoding="utf-8") as f:
             json.dump(merged_index, f, indent=2, ensure_ascii=False)

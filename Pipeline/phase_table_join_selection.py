@@ -7,7 +7,6 @@ Join health checks stay in code after that call.
 from __future__ import annotations
 
 import json
-import re
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -429,8 +428,7 @@ async def run_table_and_join_selection(ctx: PipelineContext) -> None:
 
     data_dir = Path(__file__).resolve().parent.parent / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
-    safe_sid = re.sub(r"[^\w\-]", "_", str(ctx.session_id or "default").strip()) or "default"
-    filename = run_start_time.strftime("%Y-%m-%d_%H-%M-%S") + f"_{safe_sid}_table_join.json"
+    filename = run_start_time.strftime("%Y-%m-%d_%H-%M-%S") + "_table_join.json"
     ctx.run_record_path = data_dir / filename
     with open(ctx.run_record_path, "w", encoding="utf-8") as f:
         json.dump(run_record, f, indent=2, ensure_ascii=False)

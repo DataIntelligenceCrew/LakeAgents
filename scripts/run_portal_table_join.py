@@ -8,24 +8,25 @@ Examples:
       --target-column PERMIT_STATUS \
       --task-type classification \
       --search-q "building permit" \
-      --domain data.cityofchicago.org \
-      --session-id portal_join_001
+      --domain data.cityofchicago.org
 
   python scripts/run_portal_table_join.py \
-      --join-table "Building Permits-Chicago" \
-      --join-column ID \
-      --target-column PERMIT_STATUS \
-      --task-type classification \
-      --search-q "building permit" \
+      --join-table "Demo-Chicago" \
+      --join-column "Community Area" \
+      --target-column "No High School Diploma" \
+      --task-type regression \
+      --search-q "public health" \
       --domain data.cityofchicago.org \
-      --session-id portal_join_002
+      --max-tables 10
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
 import json
+import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,13 +39,6 @@ from agent_config_loader import AgentPipelineConfig
 from tools.query_table_utils import find_dataset_dir
 
 
-def _load_preset_candidates(path: Path) -> list:
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, list):
-        raise ValueError(f"Session checked file must be a list: {path}")
-    return [item for item in data if isinstance(item, dict) and item.get("id")]
-
-
 async def _main() -> None:
     parser = argparse.ArgumentParser(description="Portal table + join column selection")
     parser.add_argument("--config", default=None)
@@ -53,11 +47,9 @@ async def _main() -> None:
     parser.add_argument("--target-column", required=True)
     parser.add_argument("--task-type", choices=["regression", "classification"], required=True)
     parser.add_argument("--user-intent", default=None)
-    parser.add_argument("--session-id", default="portal_join")
     parser.add_argument("--search-q", default="")
     parser.add_argument("--domain", default=None)
     parser.add_argument("--max-tables", type=int, default=None)
-    parser.add_argument("--from-session-checked", default=None)
     parser.add_argument("--output", default=None)
     args = parser.parse_args()
 
@@ -70,10 +62,6 @@ async def _main() -> None:
     config.config["task"]["join_column"] = args.join_column
     config.config["task"]["target_column"] = args.target_column
     config.config["task"]["task_type"] = args.task_type
-    config.config.setdefault("task", {}).setdefault("session", {})
-    config.config["task"]["session"]["session_id"] = args.session_id
-    config.config.setdefault("output", {})
-    config.config["output"]["session_checked_dir"] = "session_checked_portal_join"
     if args.max_tables is not None:
         config.config["data"].setdefault("datalake", {})
         config.config["data"]["datalake"]["max_tables"] = args.max_tables
@@ -93,7 +81,6 @@ async def _main() -> None:
 
     ctx = PipelineContext(
         config=config,
-        session_id=args.session_id,
         join_table_name=args.join_table,
         target_column=args.target_column,
         task_type=args.task_type,
@@ -117,11 +104,6 @@ async def _main() -> None:
         "Temporal": ["all"],
         "Population Group": ["all"],
     }
-    if args.from_session_checked:
-        preset_path = Path(args.from_session_checked)
-        if not preset_path.is_absolute():
-            preset_path = ROOT / preset_path
-        ctx.state["preset_candidate_entries"] = _load_preset_candidates(preset_path)
 
     await run_table_and_join_selection(ctx)
 
@@ -143,7 +125,12 @@ async def _main() -> None:
         "decision_log": ctx.state.get("decision_log", {}),
         "pipeline_timings_seconds": ctx.pipeline_timings,
     }
-    out_path = Path(args.output) if args.output else ROOT / "data" / f"{args.session_id}_table_join_result.json"
+    if args.output:
+        out_path = Path(args.output)
+    else:
+        stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        safe_table = re.sub(r"[^\w\-]", "_", args.join_table.strip()) or "query"
+        out_path = ROOT / "data" / f"{stamp}_{safe_table}_table_join_result.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[Table+Join] Result saved to {out_path}")
