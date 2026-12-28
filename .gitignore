@@ -1,3 +1,7 @@
+# Secrets
+.env
+.env.*
+
 # Python
 __pycache__/
 *.py[cod]
@@ -69,6 +73,7 @@ third_party/**
 correlation-sketches/
 
 data/
+result/
 opendata_metadata_cache/
 opendata_table_index.json
 session_checked/
@@ -101,3 +106,5 @@ session_checked_mini_new*/
 query_table/**/rows_*.csv
 query_table/**/metadata_*.json
 data/
+result/
+binary_update/

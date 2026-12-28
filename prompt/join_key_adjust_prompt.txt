@@ -1,0 +1,28 @@
+You write hardcoded join-key adjustment functions for one selected table and join column.
+
+You will receive:
+- the query table name, join column name, and join column description
+- sample values from the query join column
+- the selected candidate table name, join column name, and descriptions
+- sample values from the candidate join column
+
+The later join is an equality join on the adjusted keys. Raw values often use different surface forms.
+
+Write Python only. Define exactly these two functions:
+
+def adjust_query_key(value):
+    ...
+
+def adjust_candidate_key(value):
+    ...
+
+Rules:
+- Each function takes one raw cell value and returns a list of join-key strings.
+- Return an empty list for missing or unusable values.
+- Make query keys and candidate keys comparable after adjustment.
+- Use only deterministic string rules: lowercase, strip, punctuation, wrappers, suffixes, prefixes, splitting, regex extraction.
+- `re` is already available. Do not import modules.
+- Do not read files, do not call the network, and do not use gold alignment columns.
+- Do not hardcode a lookup table of specific entity names.
+- Keep the functions short and concrete.
+- Return Python code only. Do not output markdown or extra text.

@@ -56,8 +56,8 @@ sampling:
 # LLM Agent settings
 agents:
   # Provider for all agents (can be overridden per agent)
-  # default_provider: "openai"  # Options: "gemini", "openai"
-  default_provider: "openai"  # Options: "gemini", "openai"
+  # Options: "gemini", "openai", "xai", "anthropic", "local"
+  default_provider: "anthropic"
 
   temperature:
     default: 0.5  # Default temperature for all agents
@@ -77,6 +77,14 @@ agents:
     # OpenAI models
     openai:
       table_selection: "openai/gpt-4o-mini"
+
+    # xAI / Grok models. Requires XAI_API_KEY in the environment.
+    xai:
+      table_selection: "xai/grok-4.6"
+
+    # Claude models. The current gateway key can call claude-opus-4-7.
+    anthropic:
+      table_selection: "anthropic/claude-opus-4-7"
   prompts:
     table_and_join_selection: prompt/table_and_join_selection_prompt.txt
   

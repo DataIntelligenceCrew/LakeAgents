@@ -50,7 +50,7 @@ async def _main() -> None:
     parser.add_argument("--search-q", default="")
     parser.add_argument("--domain", default=None)
     parser.add_argument("--max-tables", type=int, default=None)
-    parser.add_argument("--provider", choices=["openai", "gemini", "local"], default=None)
+    parser.add_argument("--provider", choices=["openai", "gemini", "xai", "anthropic", "local"], default=None)
     parser.add_argument("--output", default=None)
     args = parser.parse_args()
 
@@ -134,7 +134,7 @@ async def _main() -> None:
     else:
         stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         safe_table = re.sub(r"[^\w\-]", "_", args.join_table.strip()) or "query"
-        out_path = ROOT / "data" / f"{stamp}_{safe_table}_table_join_result.json"
+        out_path = ROOT / "result" / "portal" / f"{stamp}_{safe_table}_table_join_result.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[Table+Join] Result saved to {out_path}")

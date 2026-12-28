@@ -43,9 +43,16 @@ def build_table_join_selection_agent(
             initial_delay=1,
             http_status_codes=[429, 500, 503, 504],
         )
-        model_name = "openai/gpt-4o-mini" if provider == "openai" else "gemini-2.5-flash-lite"
+        if provider == "openai":
+            model_name = "openai/gpt-4o-mini"
+        elif provider == "xai":
+            model_name = "xai/grok-4.6"
+        elif provider == "anthropic":
+            model_name = "anthropic/claude-opus-4-7"
+        else:
+            model_name = "gemini-2.5-flash-lite"
 
-    if provider == "openai":
+    if provider in {"openai", "xai", "anthropic"}:
         llm = LiteLlm(model=model_name)
     elif provider == "gemini":
         llm = Gemini(model=model_name, retry_options=retry_config)

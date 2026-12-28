@@ -1,11 +1,13 @@
 from pathlib import Path
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 import pandas as pd
 from tools.query_table_utils import find_dataset_dir
 from agent_config_loader import load_config
 import json
 import hashlib
 import numpy as np
+
+DEFAULT_SKETCH_TOP_K = 30
 
 _INDEX_PATH = Path(__file__).resolve().parent.parent / "opendata_table_index.json"
 _ACCESS_STATUS_PATH = Path(__file__).resolve().parent.parent / "data" / "table_access_status.json"
@@ -101,11 +103,13 @@ def _normalize_for_hash(value) -> str:
             pass
     try:
         num = float(value)
+        if not np.isfinite(num):
+            return s
         if num == int(num):  # 14.0 -> 14
             return str(int(num))
         return str(num)
-    except (ValueError, TypeError):
-        pass  
+    except (ValueError, TypeError, OverflowError):
+        pass
     return s
 
 def hash_value_to_int(value) -> int:
@@ -258,3 +262,45 @@ def bottom_k_sketch_df_with_samples(
             )
             result[c] = (sketch, values, name or c)
     return result
+
+
+def load_sketch_file(path: Path) -> Dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def sketch_hashes(sketch_payload: Dict[str, Any], column: str) -> np.ndarray:
+    column_payload = sketch_payload["columns"][column]
+    return np.asarray(column_payload["hashes"], dtype=float)
+
+
+def sketch_containment(query_sketch: np.ndarray, candidate_sketch: np.ndarray) -> float:
+    if len(query_sketch) == 0:
+        return 0.0
+    inter = np.intersect1d(query_sketch, candidate_sketch)
+    return len(inter) / len(query_sketch)
+
+
+def rank_candidate_columns(
+    query_sketch: np.ndarray,
+    candidate_sketch_dir: Path,
+    top_k: int = DEFAULT_SKETCH_TOP_K,
+) -> List[Dict[str, Any]]:
+    ranked = []
+    for path in sorted(candidate_sketch_dir.glob("*.json")):
+        payload = load_sketch_file(path)
+        table_name = path.stem + ".parquet"
+        for column in payload.get("columns", {}):
+            score = sketch_containment(
+                query_sketch,
+                sketch_hashes(payload, column),
+            )
+            ranked.append(
+                {
+                    "table": table_name,
+                    "column": column,
+                    "sketch_containment": round(float(score), 4),
+                    "sketch_path": str(path),
+                }
+            )
+    ranked.sort(key=lambda item: item["sketch_containment"], reverse=True)
+    return ranked[:top_k]

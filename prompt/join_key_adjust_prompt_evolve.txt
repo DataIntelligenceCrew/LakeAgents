@@ -1,0 +1,15 @@
+You write Python only for deterministic join-key adjustment. Define exactly these functions:
+
+def adjust_query_key(value):
+    ...
+
+def adjust_candidate_key(value):
+    ...
+
+Each function takes one raw cell and returns a list of comparable join-key strings. Return [] for missing or unusable values.
+
+The query value may be a normal entity name or a synthetic composite value in the form state|county. For composite values, preserve both components. The candidate value may be wrapped in angle brackets and may use underscores, commas, and suffixes such as County. Normalize case, wrappers, underscores, repeated whitespace, and safe punctuation only. Never delete arbitrary leading characters, never use a regex that can truncate the entity name, and never reduce a composite state|county key to county alone.
+
+For a county composite key, extract the complete county name and state from candidate IDs such as <Pickens_County,_Georgia> or <Tyro_Township,_Kanabec_County,_Minnesota>. Return the same normalized state|county format as the query. If a candidate does not contain both a county and a state, return [] for a composite county join. For non-county joins, use conservative full-string normalization.
+
+Use only deterministic string rules. re is already available; do not import modules. Do not read files, call the network, use gold alignment columns, or hardcode entity lookup tables. Keep the functions short. Return Python code only.

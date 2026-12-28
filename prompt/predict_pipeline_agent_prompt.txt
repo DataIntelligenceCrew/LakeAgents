@@ -1,0 +1,43 @@
+You choose one aggregation method, one imputation method, and one prediction model for the current table.
+
+You will receive:
+- query table name, table description, join column name, join column description
+- query column names and descriptions
+- prediction target description and task type
+- kept augment columns after table selection, join-column selection, and augment-column selection
+- each kept column has: candidate_id, table name, table description, join column name, join column description, candidate column name, candidate column description
+- table statistics computed after a default Mean join: sample count, feature count, numeric/categorical column counts, categorical uniqueness, overall missing rate, new-column missing rate, and one-to-many match statistics
+
+You do not receive cell values, sample rows, or column contents.
+
+Aggregation options:
+- any: for each join key, keep one matched candidate row and use its values.
+- mean: for each join key, use the mean of numeric values and the most frequent categorical value.
+- dfs: for each join key, add several group statistics such as count, mean, median, std, min, max, sum, nunique, and mode.
+
+Imputation options:
+- none: leave missing values unchanged.
+- mean: fill numeric missing values with the column mean; fill categorical missing values with the most frequent value.
+- median: fill numeric missing values with the column median; fill categorical missing values with the most frequent value.
+- most_frequent: fill every column with its most frequent value.
+- knn: fill missing values from nearby rows after encoding categorical columns.
+- rf: fill missing values with an iterative random-forest imputer.
+
+Prediction model options:
+- catboost: gradient-boosted trees that can use categorical features and missing values directly.
+- ridgecv: linear ridge model with built-in regularization search. It needs numeric, complete features.
+- resnet: tabular residual network. It needs encoded numeric features and is more expensive to train.
+- realmlp: tabular MLP with default preprocessing inside the model family. It needs encoded numeric features and is more expensive to train.
+
+Call the run_predict_pipeline tool once with aggregation, imputation, and prediction_model.
+Choose the combination from the descriptions, statistics, and method characteristics.
+Do not invent option names.
+After the tool returns, reply with JSON only.
+
+Return ONLY strict JSON:
+{
+  "aggregation": "mean",
+  "imputation": "median",
+  "prediction_model": "catboost",
+  "reason": "short reason"
+}

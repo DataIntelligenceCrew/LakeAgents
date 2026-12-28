@@ -90,7 +90,7 @@ def get_provider(config: Dict[str, Any], agent_name: str) -> str:
         agent_name: Name of the agent.
     
     Returns:
-        Provider name ('gemini' or 'openai').
+        Provider name ('gemini', 'openai', 'xai', 'anthropic', or 'local').
     """
     override = config['agents']['provider_overrides'].get(agent_name)
     if override is not None:
